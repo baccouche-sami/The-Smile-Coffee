@@ -165,312 +165,154 @@ export const Page = (): JSX.Element => {
     }, 3000);
   };
 
-  // Affichage de confirmation de commande
+  // Affichage de confirmation de commande - style simple marron
   if (isOrderComplete) {
     return (
-      <div className="min-h-screen bg-[#1e1e1e] relative flex items-center justify-center">
-        <img
-          className="absolute inset-0 w-full h-full object-cover opacity-10"
-          alt="Trans logo"
-          src="/figmaAssets/trans-logo-.svg"
-        />
-        <div className="relative z-10 px-4 max-w-md w-full">
-          <Card className="bg-[#000000cc] border-[#8b5e3c]">
-            <CardContent className="p-8 text-center">
-              <div className="mb-6">
-                <Check className="w-20 h-20 text-[#8b5e3c] mx-auto mb-4" />
-                <h1 className="text-white text-2xl font-bold mb-2">
-                  {t.serverCalled}
-                </h1>
-                <p className="text-gray-300">
-                  {t.serverMessage} {selectedTable}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+      <div className="min-h-screen bg-black flex items-center justify-center p-6">
+        <div className="bg-[#8B6F47] rounded-2xl p-12 text-center max-w-sm w-full">
+          <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-6">
+            <Check className="w-8 h-8 text-[#8B6F47]" />
+          </div>
+          <h2 className="text-white text-xl font-bold mb-4">
+            VOTRE DEMANDE A ÉTÉ ENVOYÉE.
+          </h2>
+          <p className="text-white text-lg">
+            UN SERVEUR ARRIVE BIENTÔT
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <main className="bg-[#1e1e1e] min-h-screen w-full relative overflow-hidden">
-      {/* Background logo - responsive */}
-      <img
-        className="absolute inset-0 w-full h-full object-cover opacity-20"
-        alt="Trans logo"
-        src="/figmaAssets/trans-logo-.svg"
-      />
-
-      {/* Main container - responsive layout */}
-      <div className="relative z-10 flex flex-col items-center min-h-screen">
-        {/* Header section */}
-        <header className="w-full flex justify-between items-start p-4 lg:p-8">
-          {/* Back button ou Language Toggle */}
-          {selectedCategory ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSelectedCategory(null)}
-              className="text-white hover:bg-[#8b5e3c]/20"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              {t.backToMenu}
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setLanguage(language === 'fr' ? 'en' : 'fr')}
-              className="bg-[#8b5e3c] text-white border-[#8b5e3c] hover:bg-[#7a5134]"
-            >
-              {language === 'fr' ? 'EN' : 'FR'}
-            </Button>
-          )}
-
-          {/* AR badge */}
-          <div className="ml-auto">
-            <Badge className="bg-[#8b5e3c] hover:bg-[#8b5e3c] rounded-[5px] font-bold text-white text-xs px-2 py-1">
-              AR
-            </Badge>
-          </div>
-        </header>
-
-        {/* Main logo - responsive sizing */}
-        <div className="flex justify-center mt-4 lg:mt-8">
-          <img
-            className="w-24 h-30 sm:w-32 sm:h-40 lg:w-40 lg:h-48"
-            alt="Logo"
-            src="/figmaAssets/logo-.png"
-          />
+    <main className="bg-black min-h-screen w-full relative flex flex-col">
+      {/* Header with logo */}
+      <div className="flex flex-col items-center pt-8 pb-6">
+        <div className="w-16 h-16 mb-4">
+          <svg viewBox="0 0 100 100" className="w-full h-full text-[#8B6F47]">
+            <circle cx="50" cy="35" r="8" fill="currentColor"/>
+            <path d="M42 45 C42 45 42 55 50 65 C58 55 58 45 58 45 Z" fill="currentColor"/>
+            <path d="M35 50 Q35 45 42 45 Q50 40 58 45 Q65 45 65 50 Q65 65 50 75 Q35 65 35 50 Z" fill="none" stroke="currentColor" strokeWidth="2"/>
+          </svg>
         </div>
-
-        {/* Divider - responsive width */}
-        <Separator className="w-full max-w-md lg:max-w-2xl h-2.5 mt-6 lg:mt-8 bg-[#8b5e3c]" />
-
-        {!selectedCategory ? (
-          // Vue des catégories (menu principal)
-          <>
-            {/* Menu categories - responsive grid */}
-            <div className="flex-1 w-full max-w-md lg:max-w-6xl px-4 lg:px-8 mt-6 lg:mt-8">
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
-                {menuCategories.map((category) => (
-                  <Card
-                    key={category.id}
-                    className="relative h-32 lg:h-40 border-0 p-0 cursor-pointer hover:scale-105 transition-transform duration-300"
-                    onClick={() => handleCategoryClick(category.title)}
-                  >
-                    <CardContent className="p-0 h-full">
-                      <div className="relative w-full h-full">
-                        {/* Background image */}
-                        <img
-                          className="absolute inset-0 w-full h-full object-cover rounded-lg"
-                          alt={`${category.title} background`}
-                          src={category.image}
-                        />
-
-                        {/* Overlay */}
-                        <div
-                          className={`absolute inset-0 ${category.bgOpacity} rounded-lg border border-solid border-[#8b5e3c]`}
-                        />
-
-                        {/* Category title */}
-                        <div className="absolute inset-0 flex items-center justify-center text-white font-bold text-xl lg:text-2xl xl:text-3xl text-center tracking-wider [-webkit-text-stroke:1px_#623717] font-inter">
-                          {category.title}
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-
-              {/* Bon image - responsive positioning */}
-              <div className="flex justify-center mt-8 lg:mt-12">
-                <img
-                  className="w-full max-w-md lg:max-w-lg h-32 lg:h-40 object-contain"
-                  alt="Bon"
-                  src="/figmaAssets/bon-.svg"
-                />
-              </div>
-            </div>
-          </>
-        ) : (
-          // Vue des produits d'une catégorie
-          <>
-            {/* Category Title */}
-            <div className="w-full px-4 lg:px-6 mb-6">
-              <h1 className="text-white text-3xl lg:text-4xl font-bold text-center tracking-wider">
-                {selectedCategory}
-              </h1>
-            </div>
-
-            {/* Menu Items */}
-            <div className="flex-1 w-full max-w-4xl px-4 lg:px-6 pb-24">
-              {isLoading ? (
-                <div className="text-white text-center">Chargement...</div>
-              ) : (
-                <div className="grid gap-4">
-                  {(menuItems as MenuItem[]).map((item: MenuItem) => (
-                    <Card key={item.id} className="bg-[#000000cc] border-[#8b5e3c]">
-                      <CardContent className="p-4">
-                        <div className="flex justify-between items-start">
-                          <div className="flex-1">
-                            <h3 className="text-white font-bold text-lg mb-1">{item.name}</h3>
-                            <p className="text-gray-300 text-sm mb-2">{item.description}</p>
-                            <p className="text-[#8b5e3c] font-bold text-xl">{item.price} €</p>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            {cart.find(cartItem => cartItem.id === item.id) && (
-                              <>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => removeFromCart(item.id)}
-                                  className="w-8 h-8 p-0 border-[#8b5e3c] text-white hover:bg-[#8b5e3c]/20"
-                                >
-                                  <Minus className="w-4 h-4" />
-                                </Button>
-                                <span className="text-white font-bold w-8 text-center">
-                                  {cart.find(cartItem => cartItem.id === item.id)?.quantity || 0}
-                                </span>
-                              </>
-                            )}
-                            <Button
-                              size="sm"
-                              onClick={() => addToCart(item)}
-                              className="w-8 h-8 p-0 bg-[#8b5e3c] hover:bg-[#7a5134]"
-                            >
-                              <Plus className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </div>
-          </>
-        )}
-
-        {/* Fixed bottom button */}
-        <div className="w-full mt-auto">
-          {cart.length > 0 ? (
-            // Bouton panier avec modal de sélection de table
-            <Dialog open={isTableModalOpen} onOpenChange={setIsTableModalOpen}>
-              <DialogTrigger asChild>
-                <Button className="w-full h-16 lg:h-20 bg-[#8b5e3c] hover:bg-[#7a5134] rounded-t-lg lg:rounded-t-xl font-bold text-white text-lg lg:text-xl xl:text-2xl font-inter">
-                  <ShoppingCart className="w-5 h-5 mr-2" />
-                  {t.cart} ({cart.length}) - {getTotalPrice().toFixed(2)} € - {t.callServer}
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="bg-[#1e1e1e] border-[#8b5e3c] text-white max-w-md mx-auto">
-                <DialogHeader>
-                  <DialogTitle className="text-[#8b5e3c] text-center">{t.selectTable}</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-6">
-                  {/* Sélection de table */}
-                  <div>
-                    <Label className="text-white text-lg mb-4 block">{t.table}</Label>
-                    <div className="grid grid-cols-4 gap-2">
-                      {[...Array(12)].map((_, i) => {
-                        const tableNum = i + 1;
-                        return (
-                          <Button
-                            key={tableNum}
-                            variant={selectedTable === tableNum ? "default" : "outline"}
-                            className={`h-12 ${
-                              selectedTable === tableNum
-                                ? "bg-[#8b5e3c] text-white"
-                                : "bg-transparent text-white border-[#8b5e3c] hover:bg-[#8b5e3c]/20"
-                            }`}
-                            onClick={() => setSelectedTable(tableNum)}
-                          >
-                            {String(tableNum).padStart(2, '0')}
-                          </Button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Résumé de commande */}
-                  <div className="space-y-2">
-                    <h3 className="text-[#8b5e3c] font-bold">{t.cart}:</h3>
-                    {cart.map((item) => (
-                      <div key={item.id} className="flex justify-between items-center text-sm">
-                        <span>{item.name} x{item.quantity}</span>
-                        <span>{(parseFloat(item.price) * item.quantity).toFixed(2)} €</span>
-                      </div>
-                    ))}
-                    <Separator className="bg-[#8b5e3c]" />
-                    <div className="flex justify-between items-center font-bold">
-                      <span>{t.total}:</span>
-                      <span className="text-[#8b5e3c]">{getTotalPrice().toFixed(2)} €</span>
-                    </div>
-                  </div>
-
-                  <Button
-                    onClick={handleCallServer}
-                    disabled={!selectedTable}
-                    className="w-full bg-[#8b5e3c] hover:bg-[#7a5134]"
-                  >
-                    <Bell className="w-4 h-4 mr-2" />
-                    {t.callServer}
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
-          ) : (
-            // Bouton demander un serveur normal
-            <Dialog open={isTableModalOpen} onOpenChange={setIsTableModalOpen}>
-              <DialogTrigger asChild>
-                <Button className="w-full h-16 lg:h-20 bg-[#8b5e3c] hover:bg-[#7a5134] rounded-t-lg lg:rounded-t-xl font-bold text-white text-lg lg:text-xl xl:text-2xl font-inter">
-                  <Bell className="w-5 h-5 mr-2" />
-                  Demander un serveur
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="bg-[#1e1e1e] border-[#8b5e3c] text-white max-w-md mx-auto">
-                <DialogHeader>
-                  <DialogTitle className="text-[#8b5e3c] text-center">{t.selectTable}</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-6">
-                  <div>
-                    <Label className="text-white text-lg mb-4 block">{t.table}</Label>
-                    <div className="grid grid-cols-4 gap-2">
-                      {[...Array(12)].map((_, i) => {
-                        const tableNum = i + 1;
-                        return (
-                          <Button
-                            key={tableNum}
-                            variant={selectedTable === tableNum ? "default" : "outline"}
-                            className={`h-12 ${
-                              selectedTable === tableNum
-                                ? "bg-[#8b5e3c] text-white"
-                                : "bg-transparent text-white border-[#8b5e3c] hover:bg-[#8b5e3c]/20"
-                            }`}
-                            onClick={() => setSelectedTable(tableNum)}
-                          >
-                            {String(tableNum).padStart(2, '0')}
-                          </Button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <Button
-                    onClick={handleCallServer}
-                    disabled={!selectedTable}
-                    className="w-full bg-[#8b5e3c] hover:bg-[#7a5134]"
-                  >
-                    <Bell className="w-4 h-4 mr-2" />
-                    {t.callServer}
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
-          )}
-        </div>
+        <h1 className="text-[#8B6F47] text-xl font-bold tracking-wider">THE SMILE</h1>
+        <h2 className="text-[#8B6F47] text-lg">COFFEE</h2>
+        <div className="w-full h-1 bg-[#8B6F47] mt-4"></div>
       </div>
+
+      {!selectedCategory ? (
+        // Menu principal - liste verticale simple
+        <div className="flex-1 px-6 pb-24">
+          <div className="space-y-4">
+            {menuCategories.map((category) => (
+              <div
+                key={category.id}
+                onClick={() => handleCategoryClick(category.title)}
+                className="bg-gray-900 rounded-lg p-6 cursor-pointer border border-gray-700 hover:border-[#8B6F47] transition-colors"
+              >
+                <h3 className="text-white text-2xl font-bold text-center tracking-wider">
+                  {category.title}
+                </h3>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        // Vue des produits - liste simple
+        <div className="flex-1 px-6 pb-24">
+          {/* Titre de la catégorie */}
+          <div className="bg-gray-900 rounded-lg p-4 mb-6 border border-[#8B6F47]">
+            <h2 className="text-white text-2xl font-bold text-center tracking-wider">
+              {selectedCategory}
+            </h2>
+          </div>
+
+          {/* Liste des produits */}
+          <div className="space-y-3">
+            {isLoading ? (
+              <div className="text-white text-center py-8">Chargement...</div>
+            ) : (
+              (menuItems as MenuItem[]).map((item: MenuItem) => (
+                <div
+                  key={item.id}
+                  onClick={() => addToCart(item)}
+                  className="flex justify-between items-center py-4 border-b border-gray-600 cursor-pointer hover:bg-gray-900/50 px-2 rounded"
+                >
+                  <span className="text-white text-lg">{item.name}</span>
+                  <span className="text-white text-lg font-bold">{item.price}DT</span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Bouton fixe en bas */}
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-black">
+        <Dialog open={isTableModalOpen} onOpenChange={setIsTableModalOpen}>
+          <DialogTrigger asChild>
+            <Button className="w-full h-16 bg-gray-600 hover:bg-gray-500 text-white font-bold text-lg rounded-lg">
+              Demander un serveur
+            </Button>
+          </DialogTrigger>
+          
+          {/* Modal de sélection de table - style marron/beige */}
+          <DialogContent className="bg-[#8B6F47] border-none text-white max-w-sm mx-auto rounded-2xl">
+            <div className="flex justify-between items-center mb-6">
+              <DialogTitle className="text-white text-lg font-bold">
+                SÉLECTIONNEZ VOTRE TABLE
+              </DialogTitle>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsTableModalOpen(false)}
+                className="text-black hover:bg-[#A0824F] h-8 w-8 p-0 rounded-full"
+              >
+                ✕
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-4 gap-3 mb-6">
+              {[...Array(16)].map((_, i) => {
+                const tableNum = i + 1;
+                return (
+                  <Button
+                    key={tableNum}
+                    onClick={() => setSelectedTable(tableNum)}
+                    className={`h-12 rounded-lg font-bold text-lg ${
+                      selectedTable === tableNum
+                        ? "bg-[#A0824F] text-white"
+                        : "bg-[#C4A574] text-black hover:bg-[#A0824F] hover:text-white"
+                    }`}
+                  >
+                    {String(tableNum).padStart(2, '0')}
+                  </Button>
+                );
+              })}
+            </div>
+
+            <Button
+              onClick={handleCallServer}
+              disabled={!selectedTable}
+              className="w-full h-12 bg-[#A0824F] hover:bg-[#7A6039] text-white font-bold rounded-lg disabled:opacity-50"
+            >
+              Confirmer
+            </Button>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Bouton retour si dans une catégorie */}
+      {selectedCategory && (
+        <Button
+          onClick={() => setSelectedCategory(null)}
+          className="absolute top-4 left-4 bg-transparent text-white hover:bg-gray-800/50 border border-gray-600"
+          size="sm"
+        >
+          <ArrowLeft className="w-4 h-4 mr-1" />
+          Retour
+        </Button>
+      )}
     </main>
   );
 };

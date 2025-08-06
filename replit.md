@@ -64,6 +64,9 @@ A modern full-stack JavaScript application successfully migrated from Figma to R
 - Prefers single-page application flow instead of multiple pages
 - Wants menu items displayed on same page when category is clicked
 - Simple ordering flow: select items → choose table → call server
+- Wants very simple, minimalist design with clean vertical lists
+- Prefers dark background with brown/beige accents (#8B6F47)
+- Simple product listing: just name and price in DT currency
 
 ## Recent Changes
 - **January 6, 2025**: Successfully migrated project from Figma to Replit environment
