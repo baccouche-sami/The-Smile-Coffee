@@ -22,6 +22,7 @@ export const Page = (): JSX.Element => {
   const [selectedTable, setSelectedTable] = useState<number | null>(null);
   const [isTableModalOpen, setIsTableModalOpen] = useState(false);
   const [isOrderComplete, setIsOrderComplete] = useState(false);
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
   const queryClient = useQueryClient();
 
   // Menu category data for mapping
@@ -110,7 +111,17 @@ export const Page = (): JSX.Element => {
 
   const t = translations[language];
 
-
+  const toggleCategory = (categoryTitle: string) => {
+    setExpandedCategories(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(categoryTitle)) {
+        newSet.delete(categoryTitle);
+      } else {
+        newSet.add(categoryTitle);
+      }
+      return newSet;
+    });
+  };
 
   const addToCart = (item: MenuItem) => {
     setCart(prev => {
@@ -159,6 +170,18 @@ export const Page = (): JSX.Element => {
     }, 3000);
   };
 
+  // Grouper les produits par catégorie
+  const groupedItems = React.useMemo(() => {
+    const groups: { [key: string]: MenuItem[] } = {};
+    (allMenuItems as MenuItem[]).forEach(item => {
+      if (!groups[item.category]) {
+        groups[item.category] = [];
+      }
+      groups[item.category].push(item);
+    });
+    return groups;
+  }, [allMenuItems]);
+
   // Affichage de confirmation de commande - style simple marron
   if (isOrderComplete) {
     return (
@@ -177,18 +200,6 @@ export const Page = (): JSX.Element => {
       </div>
     );
   }
-
-  // Grouper les produits par catégorie
-  const groupedItems = React.useMemo(() => {
-    const groups: { [key: string]: MenuItem[] } = {};
-    (allMenuItems as MenuItem[]).forEach(item => {
-      if (!groups[item.category]) {
-        groups[item.category] = [];
-      }
-      groups[item.category].push(item);
-    });
-    return groups;
-  }, [allMenuItems]);
 
   return (
     <main className="bg-black min-h-screen w-full relative flex flex-col">
@@ -212,36 +223,48 @@ export const Page = (): JSX.Element => {
           <div className="text-white text-center py-8">Chargement...</div>
         ) : (
           <div className="space-y-8">
-            {/* Afficher chaque catégorie avec ses produits */}
+            {/* Afficher chaque catégorie avec système d'accordéon */}
             {menuCategories.map((category) => {
               const categoryItems = groupedItems[category.title] || [];
+              const isExpanded = expandedCategories.has(category.title);
+              
               return (
                 <div key={category.id}>
-                  {/* Titre de la catégorie */}
-                  <div className="bg-gray-900 rounded-lg p-4 mb-4 border border-[#8B6F47]">
-                    <h2 className="text-white text-2xl font-bold text-center tracking-wider">
-                      {category.title}
-                    </h2>
+                  {/* Titre de la catégorie - cliquable */}
+                  <div 
+                    onClick={() => toggleCategory(category.title)}
+                    className="bg-gray-900 rounded-lg p-4 mb-4 border border-[#8B6F47] cursor-pointer hover:bg-gray-800 transition-colors"
+                  >
+                    <div className="flex justify-between items-center">
+                      <h2 className="text-white text-2xl font-bold tracking-wider">
+                        {category.title}
+                      </h2>
+                      <span className="text-[#8B6F47] text-2xl font-bold">
+                        {isExpanded ? '−' : '+'}
+                      </span>
+                    </div>
                   </div>
 
-                  {/* Liste des produits de cette catégorie */}
-                  <div className="space-y-2 mb-6">
-                    {categoryItems.map((item: MenuItem) => (
-                      <div
-                        key={item.id}
-                        onClick={() => addToCart(item)}
-                        className="flex justify-between items-center py-4 border-b border-gray-600 cursor-pointer hover:bg-gray-900/50 px-2 rounded"
-                      >
-                        <span className="text-white text-lg">{item.name}</span>
-                        <span className="text-white text-lg font-bold">{item.price}DT</span>
-                      </div>
-                    ))}
-                    {categoryItems.length === 0 && (
-                      <div className="text-gray-500 text-center py-4 italic">
-                        Aucun produit disponible
-                      </div>
-                    )}
-                  </div>
+                  {/* Liste des produits de cette catégorie - affichée conditionnellement */}
+                  {isExpanded && (
+                    <div className="space-y-2 mb-6 animate-in slide-in-from-top-2 duration-200">
+                      {categoryItems.map((item: MenuItem) => (
+                        <div
+                          key={item.id}
+                          onClick={() => addToCart(item)}
+                          className="flex justify-between items-center py-4 border-b border-gray-600 cursor-pointer hover:bg-gray-900/50 px-2 rounded"
+                        >
+                          <span className="text-white text-lg">{item.name}</span>
+                          <span className="text-white text-lg font-bold">{item.price}DT</span>
+                        </div>
+                      ))}
+                      {categoryItems.length === 0 && (
+                        <div className="text-gray-500 text-center py-4 italic">
+                          Aucun produit disponible
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}

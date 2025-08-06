@@ -67,8 +67,9 @@ A modern full-stack JavaScript application successfully migrated from Figma to R
 - Wants very simple, minimalist design with clean vertical lists
 - Prefers dark background with brown/beige accents (#8B6F47)
 - Simple product listing: just name and price in DT currency
-- Wants all categories and products displayed on single scrollable page
-- No navigation between pages - everything visible at once
+- Wants all categories displayed with accordion functionality
+- Click on category to show/hide product list
+- Clean toggle interface with +/- indicators
 
 ## Recent Changes
 - **January 6, 2025**: Successfully migrated project from Figma to Replit environment
