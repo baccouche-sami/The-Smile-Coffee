@@ -18,7 +18,6 @@ interface CartItem extends MenuItem {
 
 export const Page = (): JSX.Element => {
   const [language, setLanguage] = useState<'fr' | 'en'>('fr');
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [selectedTable, setSelectedTable] = useState<number | null>(null);
   const [isTableModalOpen, setIsTableModalOpen] = useState(false);
@@ -59,9 +58,8 @@ export const Page = (): JSX.Element => {
     },
   ];
 
-  const { data: menuItems = [], isLoading } = useQuery({
-    queryKey: ['/api/menu', selectedCategory],
-    enabled: !!selectedCategory,
+  const { data: allMenuItems = [], isLoading } = useQuery({
+    queryKey: ['/api/menu'],
   });
 
   const orderMutation = useMutation({
@@ -72,7 +70,6 @@ export const Page = (): JSX.Element => {
       setIsOrderComplete(true);
       setTimeout(() => {
         setIsOrderComplete(false);
-        setSelectedCategory(null);
         setSelectedTable(null);
       }, 3000);
     },
@@ -113,9 +110,7 @@ export const Page = (): JSX.Element => {
 
   const t = translations[language];
 
-  const handleCategoryClick = (category: string) => {
-    setSelectedCategory(category);
-  };
+
 
   const addToCart = (item: MenuItem) => {
     setCart(prev => {
@@ -159,7 +154,6 @@ export const Page = (): JSX.Element => {
     setIsOrderComplete(true);
     setTimeout(() => {
       setIsOrderComplete(false);
-      setSelectedCategory(null);
       setSelectedTable(null);
       setCart([]);
     }, 3000);
@@ -184,6 +178,18 @@ export const Page = (): JSX.Element => {
     );
   }
 
+  // Grouper les produits par catégorie
+  const groupedItems = React.useMemo(() => {
+    const groups: { [key: string]: MenuItem[] } = {};
+    (allMenuItems as MenuItem[]).forEach(item => {
+      if (!groups[item.category]) {
+        groups[item.category] = [];
+      }
+      groups[item.category].push(item);
+    });
+    return groups;
+  }, [allMenuItems]);
+
   return (
     <main className="bg-black min-h-screen w-full relative flex flex-col">
       {/* Header with logo */}
@@ -200,52 +206,48 @@ export const Page = (): JSX.Element => {
         <div className="w-full h-1 bg-[#8B6F47] mt-4"></div>
       </div>
 
-      {!selectedCategory ? (
-        // Menu principal - liste verticale simple
-        <div className="flex-1 px-6 pb-24">
-          <div className="space-y-4">
-            {menuCategories.map((category) => (
-              <div
-                key={category.id}
-                onClick={() => handleCategoryClick(category.title)}
-                className="bg-gray-900 rounded-lg p-6 cursor-pointer border border-gray-700 hover:border-[#8B6F47] transition-colors"
-              >
-                <h3 className="text-white text-2xl font-bold text-center tracking-wider">
-                  {category.title}
-                </h3>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        // Vue des produits - liste simple
-        <div className="flex-1 px-6 pb-24">
-          {/* Titre de la catégorie */}
-          <div className="bg-gray-900 rounded-lg p-4 mb-6 border border-[#8B6F47]">
-            <h2 className="text-white text-2xl font-bold text-center tracking-wider">
-              {selectedCategory}
-            </h2>
-          </div>
+      {/* Contenu principal - toutes les catégories et produits */}
+      <div className="flex-1 px-6 pb-24">
+        {isLoading ? (
+          <div className="text-white text-center py-8">Chargement...</div>
+        ) : (
+          <div className="space-y-8">
+            {/* Afficher chaque catégorie avec ses produits */}
+            {menuCategories.map((category) => {
+              const categoryItems = groupedItems[category.title] || [];
+              return (
+                <div key={category.id}>
+                  {/* Titre de la catégorie */}
+                  <div className="bg-gray-900 rounded-lg p-4 mb-4 border border-[#8B6F47]">
+                    <h2 className="text-white text-2xl font-bold text-center tracking-wider">
+                      {category.title}
+                    </h2>
+                  </div>
 
-          {/* Liste des produits */}
-          <div className="space-y-3">
-            {isLoading ? (
-              <div className="text-white text-center py-8">Chargement...</div>
-            ) : (
-              (menuItems as MenuItem[]).map((item: MenuItem) => (
-                <div
-                  key={item.id}
-                  onClick={() => addToCart(item)}
-                  className="flex justify-between items-center py-4 border-b border-gray-600 cursor-pointer hover:bg-gray-900/50 px-2 rounded"
-                >
-                  <span className="text-white text-lg">{item.name}</span>
-                  <span className="text-white text-lg font-bold">{item.price}DT</span>
+                  {/* Liste des produits de cette catégorie */}
+                  <div className="space-y-2 mb-6">
+                    {categoryItems.map((item: MenuItem) => (
+                      <div
+                        key={item.id}
+                        onClick={() => addToCart(item)}
+                        className="flex justify-between items-center py-4 border-b border-gray-600 cursor-pointer hover:bg-gray-900/50 px-2 rounded"
+                      >
+                        <span className="text-white text-lg">{item.name}</span>
+                        <span className="text-white text-lg font-bold">{item.price}DT</span>
+                      </div>
+                    ))}
+                    {categoryItems.length === 0 && (
+                      <div className="text-gray-500 text-center py-4 italic">
+                        Aucun produit disponible
+                      </div>
+                    )}
+                  </div>
                 </div>
-              ))
-            )}
+              );
+            })}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Bouton fixe en bas */}
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-black">
@@ -301,18 +303,6 @@ export const Page = (): JSX.Element => {
           </DialogContent>
         </Dialog>
       </div>
-
-      {/* Bouton retour si dans une catégorie */}
-      {selectedCategory && (
-        <Button
-          onClick={() => setSelectedCategory(null)}
-          className="absolute top-4 left-4 bg-transparent text-white hover:bg-gray-800/50 border border-gray-600"
-          size="sm"
-        >
-          <ArrowLeft className="w-4 h-4 mr-1" />
-          Retour
-        </Button>
-      )}
     </main>
   );
 };
