@@ -41,78 +41,85 @@ export const Page = (): JSX.Element => {
   ];
 
   return (
-    <main className="bg-white grid justify-items-center [align-items:start] w-screen min-h-screen h-full">
-      <div className="bg-white overflow-hidden w-[412px] h-[917px]">
-        <div className="relative w-[414px] h-[917px]">
-          {/* Background */}
-          <div className="absolute w-[412px] h-[917px] top-0 left-0 bg-[#1e1e1e]" />
+    <main className="bg-[#1e1e1e] min-h-screen w-full relative overflow-hidden">
+      {/* Background logo - responsive */}
+      <img
+        className="absolute inset-0 w-full h-full object-cover opacity-20"
+        alt="Trans logo"
+        src="/figmaAssets/trans-logo-.svg"
+      />
 
-          {/* Background logo */}
-          <img
-            className="absolute w-[412px] h-[917px] top-0 left-0"
-            alt="Trans logo"
-            src="/figmaAssets/trans-logo-.svg"
-          />
+      {/* Main container - responsive layout */}
+      <div className="relative z-10 flex flex-col items-center min-h-screen">
+        {/* Header section */}
+        <header className="w-full flex justify-between items-start p-4 lg:p-8">
+          {/* AR badge */}
+          <div className="ml-auto">
+            <Badge className="bg-[#8b5e3c] hover:bg-[#8b5e3c] rounded-[5px] font-bold text-white text-xs px-2 py-1">
+              AR
+            </Badge>
+          </div>
+        </header>
 
-          {/* Main logo */}
+        {/* Main logo - responsive sizing */}
+        <div className="flex justify-center mt-4 lg:mt-8">
           <img
-            className="absolute w-[132px] h-[166px] top-12 left-[140px]"
+            className="w-24 h-30 sm:w-32 sm:h-40 lg:w-40 lg:h-48"
             alt="Logo"
             src="/figmaAssets/logo-.png"
           />
+        </div>
 
-          {/* Divider */}
-          <Separator className="absolute w-[412px] h-2.5 top-[237px] left-0 bg-[#8b5e3c]" />
+        {/* Divider - responsive width */}
+        <Separator className="w-full max-w-md lg:max-w-2xl h-2.5 mt-6 lg:mt-8 bg-[#8b5e3c]" />
 
-          {/* Menu categories scroll area */}
-          <ScrollArea className="absolute w-[365px] h-[604px] top-[247px] left-6">
-            <div className="flex flex-col w-[365px] items-start gap-[23px] relative pt-[27px]">
-              {menuCategories.map((category) => (
-                <Card
-                  key={category.id}
-                  className="relative w-[365px] h-[120px] border-0 p-0"
-                >
-                  <CardContent className="p-0">
-                    <div className="relative w-[366px] h-[121px] -top-px -left-px">
-                      {/* Background image */}
-                      <img
-                        className="absolute w-[365px] h-[120px] top-px left-px"
-                        alt={`${category.title} background`}
-                        src={category.image}
-                      />
+        {/* Menu categories - responsive grid */}
+        <div className="flex-1 w-full max-w-md lg:max-w-6xl px-4 lg:px-8 mt-6 lg:mt-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
+            {menuCategories.map((category) => (
+              <Card
+                key={category.id}
+                className="relative h-32 lg:h-40 border-0 p-0 cursor-pointer hover:scale-105 transition-transform duration-300"
+              >
+                <CardContent className="p-0 h-full">
+                  <div className="relative w-full h-full">
+                    {/* Background image */}
+                    <img
+                      className="absolute inset-0 w-full h-full object-cover rounded-lg"
+                      alt={`${category.title} background`}
+                      src={category.image}
+                    />
 
-                      {/* Overlay */}
-                      <div
-                        className={`absolute w-[365px] h-[120px] top-px left-px ${category.bgOpacity} rounded-[10px] border border-solid border-[#8b5e3c]`}
-                      />
+                    {/* Overlay */}
+                    <div
+                      className={`absolute inset-0 ${category.bgOpacity} rounded-lg border border-solid border-[#8b5e3c]`}
+                    />
 
-                      {/* Category title */}
-                      <div className="absolute w-[365px] h-[120px] top-0 left-0 [-webkit-text-stroke:1px_#623717] [font-family:'Inter',Helvetica] font-bold text-white text-[44px] text-center tracking-[8.80px] leading-[normal] flex items-center justify-center">
-                        {category.title}
-                      </div>
+                    {/* Category title */}
+                    <div className="absolute inset-0 flex items-center justify-center text-white font-bold text-xl lg:text-2xl xl:text-3xl text-center tracking-wider [-webkit-text-stroke:1px_#623717] font-inter">
+                      {category.title}
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
 
-              {/* Bon image */}
-              <img
-                className="relative self-stretch w-full h-44"
-                alt="Bon"
-                src="/figmaAssets/bon-.svg"
-              />
-            </div>
-          </ScrollArea>
+          {/* Bon image - responsive positioning */}
+          <div className="flex justify-center mt-8 lg:mt-12">
+            <img
+              className="w-full max-w-md lg:max-w-lg h-32 lg:h-40 object-contain"
+              alt="Bon"
+              src="/figmaAssets/bon-.svg"
+            />
+          </div>
+        </div>
 
-          {/* Request server button */}
-          <Button className="absolute w-[414px] h-[66px] top-[851px] left-0 bg-[#8b5e3c] hover:bg-[#7a5134] rounded-[10px_10px_0px_0px] [font-family:'Inter',Helvetica] font-bold text-white text-2xl">
+        {/* Request server button - responsive sizing and positioning */}
+        <div className="w-full mt-auto">
+          <Button className="w-full h-16 lg:h-20 bg-[#8b5e3c] hover:bg-[#7a5134] rounded-t-lg lg:rounded-t-xl font-bold text-white text-lg lg:text-xl xl:text-2xl font-inter">
             Demander un serveur
           </Button>
-
-          {/* AR badge */}
-          <Badge className="absolute w-[22px] h-[22px] top-[7px] left-[383px] bg-[#8b5e3c] hover:bg-[#8b5e3c] rounded-[5px] [font-family:'Inter',Helvetica] font-bold text-white text-[10px] flex items-center justify-center p-0">
-            AR
-          </Badge>
         </div>
       </div>
     </main>
