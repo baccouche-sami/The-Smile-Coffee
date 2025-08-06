@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, startTransition } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ArrowLeft, Plus, Minus, ShoppingCart, Bell, Check } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import { createServerAlert } from "@/lib/storyblok";
 import type { MenuItem } from "@shared/schema";
 
 interface CartItem extends MenuItem {
@@ -112,28 +113,32 @@ export const Page = (): JSX.Element => {
   const t = translations[language];
 
   const toggleCategory = (categoryTitle: string) => {
-    setExpandedCategories(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(categoryTitle)) {
-        newSet.delete(categoryTitle);
-      } else {
-        newSet.add(categoryTitle);
-      }
-      return newSet;
+    startTransition(() => {
+      setExpandedCategories(prev => {
+        const newSet = new Set(prev);
+        if (newSet.has(categoryTitle)) {
+          newSet.delete(categoryTitle);
+        } else {
+          newSet.add(categoryTitle);
+        }
+        return newSet;
+      });
     });
   };
 
   const addToCart = (item: MenuItem) => {
-    setCart(prev => {
-      const existing = prev.find(cartItem => cartItem.id === item.id);
-      if (existing) {
-        return prev.map(cartItem =>
-          cartItem.id === item.id
-            ? { ...cartItem, quantity: cartItem.quantity + 1 }
-            : cartItem
-        );
-      }
-      return [...prev, { ...item, quantity: 1 }];
+    startTransition(() => {
+      setCart(prev => {
+        const existing = prev.find(cartItem => cartItem.id === item.id);
+        if (existing) {
+          return prev.map(cartItem =>
+            cartItem.id === item.id
+              ? { ...cartItem, quantity: cartItem.quantity + 1 }
+              : cartItem
+          );
+        }
+        return [...prev, { ...item, quantity: 1 }];
+      });
     });
   };
 
@@ -161,13 +166,27 @@ export const Page = (): JSX.Element => {
       return;
     }
 
-    // Simuler l'appel du serveur
-    setIsOrderComplete(true);
-    setTimeout(() => {
-      setIsOrderComplete(false);
-      setSelectedTable(null);
-      setCart([]);
-    }, 3000);
+    // Send server alert using Storyblok
+    createServerAlert({
+      tableNumber: selectedTable,
+      message: `Table ${selectedTable} a besoin d'un serveur`
+    })
+    .then(result => {
+      if (result.success) {
+        setIsOrderComplete(true);
+        setTimeout(() => {
+          setIsOrderComplete(false);
+          setSelectedTable(null);
+          setCart([]);
+        }, 3000);
+      } else {
+        alert('Erreur lors de l\'envoi de l\'alerte');
+      }
+    })
+    .catch(error => {
+      console.error('Error sending alert:', error);
+      alert('Erreur lors de l\'envoi de l\'alerte');
+    });
   };
 
   // Grouper les produits par catégorie

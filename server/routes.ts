@@ -1,75 +1,89 @@
-import type { Express } from "express";
-import { createServer, type Server } from "http";
+import express from "express";
 import { storage } from "./storage";
-import { insertMenuItemSchema, insertOrderSchema } from "@shared/schema";
+import { getServerAlerts, createServerAlert, updateServerAlertStatus, deleteServerAlert } from "../client/src/lib/storyblok";
 
-export async function registerRoutes(app: Express): Promise<Server> {
-  // Menu routes
-  app.get("/api/menu", async (_req, res) => {
+export function registerRoutes(app: express.Application) {
+  // Existing routes
+  app.get("/api/menu", async (req, res) => {
     try {
-      const items = await storage.getMenuItems();
-      res.json(items);
+      const menuItems = await storage.getMenuItems();
+      res.json(menuItems);
     } catch (error) {
-      res.status(500).json({ message: "Error fetching menu items" });
-    }
-  });
-
-  app.get("/api/menu/:category", async (req, res) => {
-    try {
-      const { category } = req.params;
-      const items = await storage.getMenuItemsByCategory(category);
-      res.json(items);
-    } catch (error) {
-      res.status(500).json({ message: "Error fetching menu items" });
-    }
-  });
-
-  app.post("/api/menu", async (req, res) => {
-    try {
-      const validatedData = insertMenuItemSchema.parse(req.body);
-      const item = await storage.createMenuItem(validatedData);
-      res.status(201).json(item);
-    } catch (error) {
-      res.status(400).json({ message: "Invalid menu item data" });
-    }
-  });
-
-  // Order routes
-  app.get("/api/orders", async (_req, res) => {
-    try {
-      const orders = await storage.getOrders();
-      res.json(orders);
-    } catch (error) {
-      res.status(500).json({ message: "Error fetching orders" });
+      res.status(500).json({ error: "Failed to fetch menu" });
     }
   });
 
   app.post("/api/orders", async (req, res) => {
     try {
-      const validatedData = insertOrderSchema.parse(req.body);
-      const order = await storage.createOrder(validatedData);
-      res.status(201).json(order);
+      const order = await storage.createOrder(req.body);
+      res.json(order);
     } catch (error) {
-      res.status(400).json({ message: "Invalid order data" });
+      res.status(500).json({ error: "Failed to create order" });
     }
   });
 
-  app.patch("/api/orders/:id/status", async (req, res) => {
+  // Server alert routes using Storyblok
+  app.post("/api/alert-server", async (req, res) => {
+    try {
+      const { tableNumber, message } = req.body;
+      
+      const result = await createServerAlert({
+        tableNumber,
+        message: message || `Table ${tableNumber} a besoin d'un serveur`
+      });
+      
+      if (result.success) {
+        res.json(result);
+      } else {
+        res.status(500).json({ error: result.error });
+      }
+    } catch (error) {
+      res.status(500).json({ error: "Failed to send alert" });
+    }
+  });
+
+  app.get("/api/server-alerts", async (req, res) => {
+    try {
+      // Get alerts from localStorage (simulated Storyblok)
+      const alerts = JSON.parse(global.localStorage?.getItem('serverAlerts') || '[]');
+      res.json(alerts);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch alerts" });
+    }
+  });
+
+  app.put("/api/server-alerts/:id/status", async (req, res) => {
     try {
       const { id } = req.params;
       const { status } = req.body;
-      const order = await storage.updateOrderStatus(parseInt(id), status);
-      if (order) {
-        res.json(order);
+      
+      const result = await updateServerAlertStatus(parseInt(id), status);
+      
+      if (result.success) {
+        res.json(result);
       } else {
-        res.status(404).json({ message: "Order not found" });
+        res.status(404).json({ error: result.error });
       }
     } catch (error) {
-      res.status(400).json({ message: "Error updating order status" });
+      res.status(500).json({ error: "Failed to update alert status" });
     }
   });
 
-  const httpServer = createServer(app);
+  app.delete("/api/server-alerts/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      const result = await deleteServerAlert(parseInt(id));
+      
+      if (result.success) {
+        res.json(result);
+      } else {
+        res.status(500).json({ error: result.error });
+      }
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete alert" });
+    }
+  });
 
-  return httpServer;
+  return app;
 }
