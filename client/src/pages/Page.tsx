@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import { useLocation } from "wouter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -6,6 +7,9 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 
 export const Page = (): JSX.Element => {
+  const [, setLocation] = useLocation();
+  const [language, setLanguage] = useState<'fr' | 'en'>('fr');
+
   // Menu category data for mapping
   const menuCategories = [
     {
@@ -40,6 +44,10 @@ export const Page = (): JSX.Element => {
     },
   ];
 
+  const handleCategoryClick = (category: string) => {
+    setLocation(`/menu/${encodeURIComponent(category)}`);
+  };
+
   return (
     <main className="bg-[#1e1e1e] min-h-screen w-full relative overflow-hidden">
       {/* Background logo - responsive */}
@@ -53,6 +61,16 @@ export const Page = (): JSX.Element => {
       <div className="relative z-10 flex flex-col items-center min-h-screen">
         {/* Header section */}
         <header className="w-full flex justify-between items-start p-4 lg:p-8">
+          {/* Language Toggle */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setLanguage(language === 'fr' ? 'en' : 'fr')}
+            className="bg-[#8b5e3c] text-white border-[#8b5e3c] hover:bg-[#7a5134]"
+          >
+            {language === 'fr' ? 'EN' : 'FR'}
+          </Button>
+
           {/* AR badge */}
           <div className="ml-auto">
             <Badge className="bg-[#8b5e3c] hover:bg-[#8b5e3c] rounded-[5px] font-bold text-white text-xs px-2 py-1">
@@ -80,6 +98,7 @@ export const Page = (): JSX.Element => {
               <Card
                 key={category.id}
                 className="relative h-32 lg:h-40 border-0 p-0 cursor-pointer hover:scale-105 transition-transform duration-300"
+                onClick={() => handleCategoryClick(category.title)}
               >
                 <CardContent className="p-0 h-full">
                   <div className="relative w-full h-full">
@@ -117,7 +136,10 @@ export const Page = (): JSX.Element => {
 
         {/* Request server button - responsive sizing and positioning */}
         <div className="w-full mt-auto">
-          <Button className="w-full h-16 lg:h-20 bg-[#8b5e3c] hover:bg-[#7a5134] rounded-t-lg lg:rounded-t-xl font-bold text-white text-lg lg:text-xl xl:text-2xl font-inter">
+          <Button 
+            onClick={() => setLocation('/server-request')}
+            className="w-full h-16 lg:h-20 bg-[#8b5e3c] hover:bg-[#7a5134] rounded-t-lg lg:rounded-t-xl font-bold text-white text-lg lg:text-xl xl:text-2xl font-inter"
+          >
             Demander un serveur
           </Button>
         </div>
