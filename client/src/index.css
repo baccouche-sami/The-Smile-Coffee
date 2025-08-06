@@ -112,3 +112,34 @@
 .animate-in {
   animation: slide-in-from-top 0.3s ease-out;
 }
+
+/* Styles personnalisés pour les modals */
+.modal-overlay {
+  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.8);
+}
+
+/* Animation pour les boutons de table */
+@keyframes scale-in {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.table-button {
+  animation: scale-in 0.2s ease-out;
+}
+
+/* Hover effects améliorés */
+.hover\:scale-102:hover {
+  transform: scale(1.02);
+}
+
+.scale-105 {
+  transform: scale(1.05);
+}

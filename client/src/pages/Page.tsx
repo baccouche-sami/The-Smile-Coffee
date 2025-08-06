@@ -182,7 +182,7 @@ export const Page = (): JSX.Element => {
     return groups;
   }, [allMenuItems]);
 
-  // Affichage de confirmation de commande - style authentique Figma
+  // Affichage de confirmation de commande - style exact maquette
   if (isOrderComplete) {
     return (
       <div className="min-h-screen bg-black relative flex items-center justify-center p-6">
@@ -193,14 +193,15 @@ export const Page = (): JSX.Element => {
           src="/figmaAssets/trans-logo-.svg"
         />
         
-        <div className="relative z-10 bg-[#8B6F47] rounded-2xl p-12 text-center max-w-sm w-full shadow-2xl">
-          <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
-            <Check className="w-10 h-10 text-[#8B6F47]" />
+        <div className="relative z-10 bg-[#8B6F47] rounded-2xl p-12 text-center max-w-sm w-full shadow-2xl border border-[#C4A574]/30">
+          <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-8 shadow-xl">
+            <Check className="w-12 h-12 text-[#8B6F47] stroke-[3]" />
           </div>
-          <h2 className="text-white text-xl font-bold mb-4 tracking-wider">
+          <h2 className="text-white text-xl font-bold mb-6 tracking-wider leading-tight">
             VOTRE DEMANDE A ÉTÉ ENVOYÉE.
           </h2>
-          <p className="text-white text-lg">
+          <div className="w-full h-0.5 bg-white/30 mb-6"></div>
+          <p className="text-white text-lg font-medium">
             UN SERVEUR ARRIVE BIENTÔT
           </p>
         </div>
@@ -312,33 +313,38 @@ export const Page = (): JSX.Element => {
               </Button>
             </DialogTrigger>
             
-            {/* Modal de sélection de table - style authentique Figma */}
-            <DialogContent className="bg-[#8B6F47] border-none text-white max-w-sm mx-auto rounded-2xl">
-              <div className="flex justify-between items-center mb-6">
-                <DialogTitle className="text-white text-lg font-bold tracking-wider">
-                  SÉLECTIONNEZ VOTRE TABLE
-                </DialogTitle>
+            {/* Modal de sélection de table - style exact maquette */}
+            <DialogContent className="bg-[#8B6F47] border-none text-white max-w-sm mx-auto rounded-2xl p-8 shadow-2xl">
+              {/* Header avec titre et bouton fermer */}
+              <div className="flex justify-between items-start mb-8">
+                <div className="flex-1">
+                  <DialogTitle className="text-white text-lg font-bold tracking-wider text-center leading-tight">
+                    SÉLECTIONNEZ VOTRE TABLE
+                  </DialogTitle>
+                  <div className="w-full h-0.5 bg-white/30 mt-2"></div>
+                </div>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setIsTableModalOpen(false)}
-                  className="text-black hover:bg-[#A0824F] h-8 w-8 p-0 rounded-full font-bold"
+                  className="text-black hover:bg-black/20 h-6 w-6 p-0 rounded-full font-bold text-lg absolute top-4 right-4"
                 >
                   ✕
                 </Button>
               </div>
               
-              <div className="grid grid-cols-4 gap-3 mb-6">
+              {/* Grille des tables avec style maquette */}
+              <div className="grid grid-cols-4 gap-3 mb-8">
                 {[...Array(16)].map((_, i) => {
                   const tableNum = i + 1;
                   return (
                     <Button
                       key={tableNum}
                       onClick={() => setSelectedTable(tableNum)}
-                      className={`h-12 rounded-lg font-bold text-lg transition-all ${
+                      className={`h-14 rounded-xl font-bold text-lg transition-all duration-200 border-2 ${
                         selectedTable === tableNum
-                          ? "bg-[#A0824F] text-white shadow-lg"
-                          : "bg-[#C4A574] text-black hover:bg-[#A0824F] hover:text-white"
+                          ? "bg-[#C4A574] text-black border-white shadow-lg scale-105"
+                          : "bg-[#C4A574] text-black border-transparent hover:border-white/50 hover:scale-102"
                       }`}
                     >
                       {String(tableNum).padStart(2, '0')}
@@ -347,12 +353,13 @@ export const Page = (): JSX.Element => {
                 })}
               </div>
 
+              {/* Bouton de confirmation */}
               <Button
                 onClick={handleCallServer}
                 disabled={!selectedTable}
-                className="w-full h-12 bg-[#A0824F] hover:bg-[#7A6039] text-white font-bold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-14 bg-[#A0824F] hover:bg-[#7A6039] text-white font-bold text-lg rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg"
               >
-                Confirmer
+                {selectedTable ? `Confirmer - Table ${String(selectedTable).padStart(2, '0')}` : 'Sélectionnez une table'}
               </Button>
             </DialogContent>
           </Dialog>
