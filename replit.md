@@ -61,6 +61,9 @@ A modern full-stack JavaScript application successfully migrated from Figma to R
 ## User Preferences
 - Prefers responsive desktop version over mobile-only design
 - Wants all functionality maintained in desktop adaptation
+- Prefers single-page application flow instead of multiple pages
+- Wants menu items displayed on same page when category is clicked
+- Simple ordering flow: select items → choose table → call server
 
 ## Recent Changes
 - **January 6, 2025**: Successfully migrated project from Figma to Replit environment
@@ -71,6 +74,11 @@ A modern full-stack JavaScript application successfully migrated from Figma to R
 - Implemented responsive grid system for menu categories
 - Added hover effects and improved desktop user experience
 - Maintained all original functionality while optimizing for larger screens
+- **January 6, 2025**: Simplified to single-page application flow
+- Menu items display inline when category is selected
+- Integrated shopping cart with table selection
+- Streamlined server call functionality with table number selection
+- Added multilingual support (French/English toggle)
 
 ## Next Steps
 - Ready for feature development
