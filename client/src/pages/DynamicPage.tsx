@@ -1,5 +1,6 @@
 import React, { useState, useEffect, startTransition } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import { StoryblokComponent, getStoryblokApi } from '@storyblok/react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ interface CartItem {
 }
 
 export const DynamicPage = (): JSX.Element => {
+  const [, setLocation] = useLocation();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [selectedTable, setSelectedTable] = useState<number | null>(null);
   const [isTableModalOpen, setIsTableModalOpen] = useState(false);
@@ -68,6 +70,13 @@ export const DynamicPage = (): JSX.Element => {
       return;
     }
 
+    // Confirmation alert before proceeding
+    const isConfirmed = confirm(`Confirmer l'appel d'un serveur pour la table ${String(selectedTable).padStart(2, '0')} ?`);
+    
+    if (!isConfirmed) {
+      return;
+    }
+
     // Send server alert using Storyblok
     createServerAlert({
       tableNumber: selectedTable,
@@ -77,11 +86,14 @@ export const DynamicPage = (): JSX.Element => {
       if (result.success) {
         startTransition(() => {
           setIsOrderComplete(true);
+          setIsTableModalOpen(false);
           setTimeout(() => {
             startTransition(() => {
               setIsOrderComplete(false);
               setSelectedTable(null);
               setCart([]);
+              // Automatic return to main page
+              setLocation('/');
             });
           }, 3000);
         });
