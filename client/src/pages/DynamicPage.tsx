@@ -2,7 +2,7 @@ import React, { useState, useEffect, startTransition } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { StoryblokComponent, getStoryblokApi } from '@storyblok/react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
 import { getStory, createServerAlert } from '@/lib/storyblok';
@@ -165,22 +165,23 @@ export const DynamicPage = (): JSX.Element => {
 
         {/* Table selection modal */}
         <Dialog open={isTableModalOpen} onOpenChange={setIsTableModalOpen}>
-          <DialogContent className="bg-[#8B6F47] border-none text-white max-w-sm mx-auto rounded-2xl p-8 shadow-2xl">
-            <div className="flex justify-between items-start mb-8">
-              <div className="flex-1">
-                <DialogTitle className="text-white text-lg font-bold tracking-wider text-center leading-tight">
-                  SÉLECTIONNEZ VOTRE TABLE
-                </DialogTitle>
-                <div className="w-full h-0.5 bg-white/30 mt-2"></div>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setIsTableModalOpen(false)}
-                className="text-black hover:bg-black/20 h-6 w-6 p-0 rounded-full font-bold text-lg absolute top-4 right-4"
-              >
-                ✕
-              </Button>
+          <DialogContent className="bg-[#8B6F47] border-none text-white max-w-sm mx-auto rounded-2xl p-8 shadow-2xl [&>button]:hidden">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsTableModalOpen(false)}
+              className="text-white hover:bg-white/20 h-8 w-8 p-0 rounded-full font-bold text-xl absolute top-4 right-4 z-10"
+            >
+              ✕
+            </Button>
+            <div className="mb-8">
+              <DialogTitle className="text-white text-lg font-bold tracking-wider text-center leading-tight">
+                SÉLECTIONNEZ VOTRE TABLE
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                Choisissez le numéro de votre table pour appeler un serveur
+              </DialogDescription>
+              <div className="w-full h-0.5 bg-white/30 mt-2"></div>
             </div>
             
             <div className="grid grid-cols-4 gap-3 mb-8">
