@@ -77,6 +77,9 @@ export const DynamicPage = (): JSX.Element => {
       return;
     }
 
+    // Immediately close modal to prevent re-opening
+    setIsTableModalOpen(false);
+
     // Send server alert using Storyblok
     createServerAlert({
       tableNumber: selectedTable,
@@ -84,10 +87,12 @@ export const DynamicPage = (): JSX.Element => {
     })
     .then(result => {
       if (result.success) {
+        // Immediately close modal and reset states
+        setIsTableModalOpen(false);
+        setSelectedTable(null);
+        
         startTransition(() => {
           setIsOrderComplete(true);
-          setIsTableModalOpen(false);
-          setSelectedTable(null);
           setTimeout(() => {
             startTransition(() => {
               setIsOrderComplete(false);
@@ -164,7 +169,7 @@ export const DynamicPage = (): JSX.Element => {
         )}
 
         {/* Table selection modal */}
-        <Dialog open={isTableModalOpen} onOpenChange={setIsTableModalOpen}>
+        <Dialog open={isTableModalOpen && !isOrderComplete} onOpenChange={setIsTableModalOpen}>
           <DialogContent className="bg-[#8B6F47] border-none text-white max-w-sm mx-auto rounded-2xl p-8 shadow-2xl [&>button]:hidden">
             <Button
               variant="ghost"
