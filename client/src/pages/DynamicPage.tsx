@@ -87,10 +87,10 @@ export const DynamicPage = (): JSX.Element => {
         startTransition(() => {
           setIsOrderComplete(true);
           setIsTableModalOpen(false);
+          setSelectedTable(null);
           setTimeout(() => {
             startTransition(() => {
               setIsOrderComplete(false);
-              setSelectedTable(null);
               setCart([]);
               // Return to main menu page with categories
               setLocation('/');
