@@ -7,8 +7,21 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Minus, ShoppingCart, Bell, Check } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  ArrowLeft,
+  Plus,
+  Minus,
+  ShoppingCart,
+  Bell,
+  Check,
+} from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { createServerAlert } from "@/lib/storyblok";
 import type { MenuItem } from "@shared/schema";
@@ -18,12 +31,14 @@ interface CartItem extends MenuItem {
 }
 
 export const Page = (): JSX.Element => {
-  const [language, setLanguage] = useState<'fr' | 'en'>('fr');
+  const [language, setLanguage] = useState<"fr" | "en">("fr");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [selectedTable, setSelectedTable] = useState<number | null>(null);
   const [isTableModalOpen, setIsTableModalOpen] = useState(false);
   const [isOrderComplete, setIsOrderComplete] = useState(false);
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
+    new Set(),
+  );
   const queryClient = useQueryClient();
 
   // Menu category data for mapping
@@ -61,13 +76,14 @@ export const Page = (): JSX.Element => {
   ];
 
   const { data: allMenuItems = [], isLoading } = useQuery({
-    queryKey: ['/api/menu'],
+    queryKey: ["/api/menu"],
   });
 
   const orderMutation = useMutation({
-    mutationFn: (orderData: any) => apiRequest("/api/orders", "POST", orderData),
+    mutationFn: (orderData: any) =>
+      apiRequest("/api/orders", "POST", orderData),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
+      queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
       setCart([]);
       setIsOrderComplete(true);
       setTimeout(() => {
@@ -94,7 +110,7 @@ export const Page = (): JSX.Element => {
       serverMessage: "Un serveur viendra prendre votre commande à la table",
     },
     en: {
-      menu: "Menu", 
+      menu: "Menu",
       selectTable: "Select your table",
       table: "Table No.",
       addToCart: "Add to cart",
@@ -107,14 +123,14 @@ export const Page = (): JSX.Element => {
       language: "Language",
       serverCalled: "Server called!",
       serverMessage: "A server will come to take your order at table",
-    }
+    },
   };
 
   const t = translations[language];
 
   const toggleCategory = (categoryTitle: string) => {
     startTransition(() => {
-      setExpandedCategories(prev => {
+      setExpandedCategories((prev) => {
         const newSet = new Set(prev);
         if (newSet.has(categoryTitle)) {
           newSet.delete(categoryTitle);
@@ -128,13 +144,13 @@ export const Page = (): JSX.Element => {
 
   const addToCart = (item: MenuItem) => {
     startTransition(() => {
-      setCart(prev => {
-        const existing = prev.find(cartItem => cartItem.id === item.id);
+      setCart((prev) => {
+        const existing = prev.find((cartItem) => cartItem.id === item.id);
         if (existing) {
-          return prev.map(cartItem =>
+          return prev.map((cartItem) =>
             cartItem.id === item.id
               ? { ...cartItem, quantity: cartItem.quantity + 1 }
-              : cartItem
+              : cartItem,
           );
         }
         return [...prev, { ...item, quantity: 1 }];
@@ -143,21 +159,24 @@ export const Page = (): JSX.Element => {
   };
 
   const removeFromCart = (itemId: number) => {
-    setCart(prev => {
-      const existing = prev.find(cartItem => cartItem.id === itemId);
+    setCart((prev) => {
+      const existing = prev.find((cartItem) => cartItem.id === itemId);
       if (existing && existing.quantity > 1) {
-        return prev.map(cartItem =>
+        return prev.map((cartItem) =>
           cartItem.id === itemId
             ? { ...cartItem, quantity: cartItem.quantity - 1 }
-            : cartItem
+            : cartItem,
         );
       }
-      return prev.filter(cartItem => cartItem.id !== itemId);
+      return prev.filter((cartItem) => cartItem.id !== itemId);
     });
   };
 
   const getTotalPrice = () => {
-    return cart.reduce((total, item) => total + (parseFloat(item.price) * item.quantity), 0);
+    return cart.reduce(
+      (total, item) => total + parseFloat(item.price) * item.quantity,
+      0,
+    );
   };
 
   const handleCallServer = () => {
@@ -169,30 +188,30 @@ export const Page = (): JSX.Element => {
     // Send server alert using Storyblok
     createServerAlert({
       tableNumber: selectedTable,
-      message: `Table ${selectedTable} a besoin d'un serveur`
+      message: `Table ${selectedTable} a besoin d'un serveur`,
     })
-    .then(result => {
-      if (result.success) {
-        setIsOrderComplete(true);
-        setTimeout(() => {
-          setIsOrderComplete(false);
-          setSelectedTable(null);
-          setCart([]);
-        }, 3000);
-      } else {
-        alert('Erreur lors de l\'envoi de l\'alerte');
-      }
-    })
-    .catch(error => {
-      console.error('Error sending alert:', error);
-      alert('Erreur lors de l\'envoi de l\'alerte');
-    });
+      .then((result) => {
+        if (result.success) {
+          setIsOrderComplete(true);
+          setTimeout(() => {
+            setIsOrderComplete(false);
+            setSelectedTable(null);
+            setCart([]);
+          }, 3000);
+        } else {
+          alert("Erreur lors de l'envoi de l'alerte");
+        }
+      })
+      .catch((error) => {
+        console.error("Error sending alert:", error);
+        alert("Erreur lors de l'envoi de l'alerte");
+      });
   };
 
   // Grouper les produits par catégorie
   const groupedItems = React.useMemo(() => {
     const groups: { [key: string]: MenuItem[] } = {};
-    (allMenuItems as MenuItem[]).forEach(item => {
+    (allMenuItems as MenuItem[]).forEach((item) => {
       if (!groups[item.category]) {
         groups[item.category] = [];
       }
@@ -211,7 +230,7 @@ export const Page = (): JSX.Element => {
           alt="Trans logo"
           src="/figmaAssets/trans-logo-.svg"
         />
-        
+
         <div className="relative z-10 bg-[#8B6F47] rounded-2xl p-12 text-center max-w-sm w-full shadow-2xl border border-[#C4A574]/30">
           <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-8 shadow-xl">
             <Check className="w-12 h-12 text-[#8B6F47] stroke-[3]" />
@@ -259,11 +278,11 @@ export const Page = (): JSX.Element => {
               {menuCategories.map((category) => {
                 const categoryItems = groupedItems[category.title] || [];
                 const isExpanded = expandedCategories.has(category.title);
-                
+
                 return (
                   <div key={category.id}>
                     {/* Titre de la catégorie avec image de fond */}
-                    <div 
+                    <div
                       onClick={() => toggleCategory(category.title)}
                       className="relative h-20 cursor-pointer overflow-hidden rounded-lg border border-[#8B6F47] mb-2"
                     >
@@ -273,10 +292,10 @@ export const Page = (): JSX.Element => {
                         alt={`${category.title} background`}
                         src={category.image}
                       />
-                      
+
                       {/* Overlay sombre */}
                       <div className="absolute inset-0 bg-black/70"></div>
-                      
+
                       {/* Contenu du titre */}
                       <div className="absolute inset-0 flex items-center justify-center">
                         <h2 className="text-white text-2xl font-bold tracking-wider text-center">
@@ -295,8 +314,12 @@ export const Page = (): JSX.Element => {
                               onClick={() => addToCart(item)}
                               className="flex justify-between items-center py-3 px-2 border-b border-gray-700 cursor-pointer hover:bg-[#8B6F47]/10 rounded transition-colors"
                             >
-                              <span className="text-white text-lg">{item.name}</span>
-                              <span className="text-white text-lg font-bold">{item.price}DT</span>
+                              <span className="text-white text-lg">
+                                {item.name}
+                              </span>
+                              <span className="text-white text-lg font-bold">
+                                {item.price}DT
+                              </span>
                             </div>
                           ))}
                           {categoryItems.length === 0 && (
@@ -331,7 +354,7 @@ export const Page = (): JSX.Element => {
                 Demander un serveur
               </Button>
             </DialogTrigger>
-            
+
             {/* Modal de sélection de table - style exact maquette */}
             <DialogContent className="bg-[#8B6F47] border-none text-white max-w-sm mx-auto rounded-2xl p-8 shadow-2xl">
               {/* Header avec titre et bouton fermer */}
@@ -342,16 +365,8 @@ export const Page = (): JSX.Element => {
                   </DialogTitle>
                   <div className="w-full h-0.5 bg-white/30 mt-2"></div>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setIsTableModalOpen(false)}
-                  className="text-black hover:bg-black/20 h-6 w-6 p-0 rounded-full font-bold text-lg absolute top-4 right-4"
-                >
-                  ✕
-                </Button>
               </div>
-              
+
               {/* Grille des tables avec style maquette */}
               <div className="grid grid-cols-4 gap-3 mb-8">
                 {[...Array(16)].map((_, i) => {
@@ -366,7 +381,7 @@ export const Page = (): JSX.Element => {
                           : "bg-[#C4A574] text-black border-transparent hover:border-white/50 hover:scale-102"
                       }`}
                     >
-                      {String(tableNum).padStart(2, '0')}
+                      {String(tableNum).padStart(2, "0")}
                     </Button>
                   );
                 })}
@@ -378,7 +393,9 @@ export const Page = (): JSX.Element => {
                 disabled={!selectedTable}
                 className="w-full h-14 bg-[#A0824F] hover:bg-[#7A6039] text-white font-bold text-lg rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg"
               >
-                {selectedTable ? `Confirmer - Table ${String(selectedTable).padStart(2, '0')}` : 'Sélectionnez une table'}
+                {selectedTable
+                  ? `Confirmer - Table ${String(selectedTable).padStart(2, "0")}`
+                  : "Sélectionnez une table"}
               </Button>
             </DialogContent>
           </Dialog>

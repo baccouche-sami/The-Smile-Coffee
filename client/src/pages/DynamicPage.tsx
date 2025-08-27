@@ -92,8 +92,7 @@ export const DynamicPage = (): JSX.Element => {
               setIsOrderComplete(false);
               setSelectedTable(null);
               setCart([]);
-              // Automatic return to main page
-              setLocation('/');
+              // Stay on current menu page
             });
           }, 3000);
         });
